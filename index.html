@@ -2,62 +2,141 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Моя книга</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/page-flip/2.0.7/page-flip.browser.min.js"></script>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: #111;
   height: 100dvh;
+  overflow: hidden;
   display: flex;
-  justify-content: center;
   align-items: center;
-  overflow: hidden;
+  justify-content: center;
+  font-family: Georgia, serif;
 }
+
 #book {
-  width: 100vw;
-  height: 100dvh;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
 .page {
-  background: #fff;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  animation: appear .25s ease;
 }
+
+.page.active { display: flex; }
+
 .page img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
+
+@keyframes appear {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+#counter {
+  position: fixed;
+  bottom: 12px;
+  color: white;
+  background: #0009;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  color: white;
+  background: #0008;
+  border: none;
+  padding: 15px 12px;
+  font-size: 25px;
+  z-index: 5;
+}
+
+#prev { left: 5px; }
+#next { right: 5px; }
 </style>
 </head>
+
 <body>
 <div id="book"></div>
+
+<button class="arrow" id="prev">‹</button>
+<button class="arrow" id="next">›</button>
+
+<div id="counter"></div>
+
 <script>
 const pages = [
-  "1 стр.jpg",
-  "2 стр.jpg",
-  "3 стр.jpg",
-  "4 стр.jpg"
+  "1%20стр.jpg",
+  "2%20стр.jpg",
+  "3%20стр.jpg",
+  "4%20стр.jpg"
 ];
 
-const book = new St.PageFlip(
-  document.getElementById("book"),
-  {
-    width: 600,
-    height: 850,
-    size: "stretch",
-    minWidth: 280,
-    maxWidth: 1200,
-    minHeight: 400,
-    maxHeight: 1600,
-    showCover: true,
-    mobileScrollSupport: false,
-    usePortrait: true
-  }
-);
+let current = 0;
+const book = document.getElementById("book");
+const counter = document.getElementById("counter");
 
-book.loadFromImages(pages);
+pages.forEach((src, i) => {
+  const page = document.createElement("div");
+  page.className = "page" + (i === 0 ? " active" : "");
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "Страница " + (i + 1);
+
+  page.appendChild(img);
+  book.appendChild(page);
+});
+
+const allPages = document.querySelectorAll(".page");
+
+function showPage(n) {
+  current = Math.max(0, Math.min(n, pages.length - 1));
+
+  allPages.forEach((p, i) => {
+    p.classList.toggle("active", i === current);
+  });
+
+  counter.textContent = (current + 1) + " / " + pages.length;
+}
+
+document.getElementById("prev").onclick = () => showPage(current - 1);
+document.getElementById("next").onclick = () => showPage(current + 1);
+
+let startX = 0;
+
+book.addEventListener("touchstart", e => {
+  startX = e.touches[0].clientX;
+}, {passive: true});
+
+book.addEventListener("touchend", e => {
+  const diff = e.changedTouches[0].clientX - startX;
+  if (Math.abs(diff) > 50) {
+    showPage(current + (diff < 0 ? 1 : -1));
+  }
+}, {passive: true});
+
+showPage(0);
 </script>
 </body>
 </html>
