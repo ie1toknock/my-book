@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моя книга</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/page-flip/2.0.7/page-flip.browser.min.js"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #111;
+  height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+#book {
+  width: 100vw;
+  height: 100dvh;
+}
+.page {
+  background: #fff;
+  overflow: hidden;
+}
+.page img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+const pages = [
+  "1 стр.jpg",
+  "2 стр.jpg",
+  "3 стр.jpg",
+  "4 стр.jpg"
+];
+
+const book = new St.PageFlip(
+  document.getElementById("book"),
+  {
+    width: 600,
+    height: 850,
+    size: "stretch",
+    minWidth: 280,
+    maxWidth: 1200,
+    minHeight: 400,
+    maxHeight: 1600,
+    showCover: true,
+    mobileScrollSupport: false,
+    usePortrait: true
+  }
+);
+
+book.loadFromImages(pages);
+</script>
+</body>
+</html>
